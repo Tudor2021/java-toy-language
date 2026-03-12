@@ -1,0 +1,15 @@
+# Java/IntelliJ/VSCode gitignore
+*.class
+*.log
+bin/
+out/
+.idea/
+.vscode/
+*.iml
+*.DS_Store
+javafx-sdk-23.0.1/
+debug_log.txt
+log*.txt
+test.in
+GHID_INTERVIU.md
+INTERVIEW_GUIDE.md
