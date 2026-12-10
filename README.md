@@ -1,6 +1,6 @@
 # Java Toy Language Interpreter
 
-A robust, concurrent, and high-performance interpreter for a custom programming language, built from the ground up in Java. This project simulates a complete language runtime, featuring advanced memory management, multi-threaded execution, and a graphical debugger.
+An interpreter for a custom multi-threaded language, written in Java as university coursework. It simulates a small language runtime: a shared heap with garbage collection, concurrent program states, a static type checker and a JavaFX step-by-step debugger.
 
 ## 🚀 Key Features
 
@@ -9,7 +9,7 @@ A robust, concurrent, and high-performance interpreter for a custom programming 
 - **Reference Semantics & Garbage Collection**: Supports pointer-like reference types. Includes a custom conservative **Garbage Collector** using a fixpoint algorithm to handle complex reference chains.
 - **Static Type System**: Full pre-execution type checking to ensure code correctness and safety.
 - **File I/O**: Built-in support for reading and writing files via dedicated language statements.
-- **Interactive GUI (JavaFX)**: A professional graphical interface for visualizing the program state, heap, stack, and output in real-time. Supports step-by-step execution for debugging.
+- **Interactive GUI (JavaFX)**: A graphical interface for visualizing the program state, heap, stack, and output in real-time. Supports step-by-step execution for debugging.
 
 ## 🛠 Tech Stack
 
@@ -23,13 +23,19 @@ A robust, concurrent, and high-performance interpreter for a custom programming 
 
 ### Prerequisites
 - Java JDK 21 or higher.
-- JavaFX SDK (included in this repository for convenience).
+- [JavaFX SDK 23.0.1](https://gluonhq.com/products/javafx/), unpacked into `javafx-sdk-23.0.1/` in the project root (only needed for the GUI).
 
 ### Running the Application
-To run the interpreter using the provided script on macOS/Linux:
+With the GUI (macOS/Linux):
 ```bash
 chmod +x run.sh
 ./run.sh
+```
+
+Console version, without JavaFX:
+```bash
+javac -d bin $(find src -name "*.java" -not -path "src/gui/*")
+java -cp bin view.Main
 ```
 
 ## 🧠 Architectural Overview
