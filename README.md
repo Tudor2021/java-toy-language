@@ -1,49 +1,45 @@
-# Java Toy Language Interpreter
+# Toy Language Interpreter
 
-An interpreter for a custom multi-threaded language, written in Java as university coursework. It simulates a small language runtime: a shared heap with garbage collection, concurrent program states, a static type checker and a JavaFX step-by-step debugger.
+[![CI](https://github.com/Tudor2021/java-toy-language/actions/workflows/ci.yml/badge.svg)](https://github.com/Tudor2021/java-toy-language/actions/workflows/ci.yml)
 
-## 🚀 Key Features
+An interpreter for a small multi-threaded language, written in Java as university coursework. Programs are checked for type errors, then run step by step, in the console or in a JavaFX window that shows the stack, variables, heap and output after every step.
 
-- **Interpreter Engine**: Implements the Interpreter design pattern to execute a custom instruction set (Assignments, Loops, Conditionals, and more).
-- **Concurrency Support**: Real-time parallel execution using Java's `ExecutorService`. Each process has its own execution stack and symbol table while sharing a central heap.
-- **Reference Semantics & Garbage Collection**: Supports pointer-like reference types. Includes a custom conservative **Garbage Collector** using a fixpoint algorithm to handle complex reference chains.
-- **Static Type System**: Full pre-execution type checking to ensure code correctness and safety.
-- **File I/O**: Built-in support for reading and writing files via dedicated language statements.
-- **Interactive GUI (JavaFX)**: A graphical interface for visualizing the program state, heap, stack, and output in real-time. Supports step-by-step execution for debugging.
+## What it does
 
-## 🛠 Tech Stack
+- **Language:** variables, `if`, `while`, file reading, `print`, references (`new`, read heap, write heap) and `fork`.
+- **Concurrency:** `fork` creates a new program state with its own execution stack and its own copy of the variables. The heap, output and file table are shared. Programs advance together, one statement each per step, on a pool of two threads, and the next step starts only after all of them finish.
+- **Garbage collection:** before every step, a tracing collector starts from the variables of all running programs and follows references through the heap. Cells it cannot reach are freed, including chains and cycles.
+- **Type checking:** the whole program is checked before it runs.
 
-- **Language**: Java 21+
-- **GUI Framework**: JavaFX
-- **Concurrency**: `ExecutorService`, `Callable`, `Future`, `ConcurrentHashMap`
-- **Build Tools**: IntelliJ IDEA / Command-line Scripts
+### Limits
 
+- Each heap read or write is thread-safe on its own, but the language has no locks. Two forked programs that write the same cell in the same step can finish in either order.
+- Programs are built in Java code from statement objects. There is no text parser.
 
-## 🚦 Getting Started
+## Run it
 
-### Prerequisites
-- Java JDK 21 or higher.
-- [JavaFX SDK 23.0.1](https://gluonhq.com/products/javafx/), unpacked into `javafx-sdk-23.0.1/` in the project root (only needed for the GUI).
+You need JDK 21 or newer and Maven.
 
-### Running the Application
-With the GUI (macOS/Linux):
 ```bash
-chmod +x run.sh
-./run.sh
+mvn test          # unit tests
+mvn javafx:run    # visual debugger
 ```
 
-Console version, without JavaFX:
+Console version, without Maven or JavaFX:
+
 ```bash
 javac -d bin $(find src -name "*.java" -not -path "src/gui/*")
 java -cp bin view.Main
 ```
 
-## 🧠 Architectural Overview
+`run.sh` also starts the visual debugger without Maven, if the [JavaFX SDK 23.0.1](https://gluonhq.com/products/javafx/) is unpacked into `javafx-sdk-23.0.1/`.
 
-The project follows a modular architecture:
-- **Model**: Defines the Abstract Syntax Tree (AST), Program State, and Types.
-- **Controller**: Manages the execution flow and the concurrent runtime.
-- **Repository**: Handles program persistence and logging.
-- **GUI/View**: Provides both CLI and JavaFX interfaces for user interaction.
+## Code
 
-
+| Folder | Contents |
+|---|---|
+| `src/model/` | Statements, expressions, types, values and the program state |
+| `src/controller/` | Execution loop and garbage collector |
+| `src/repository/` | Running programs and the execution log |
+| `src/view/`, `src/gui/` | Console menu and JavaFX debugger |
+| `test/` | Unit tests |

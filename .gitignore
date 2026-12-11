@@ -11,3 +11,5 @@ javafx-sdk-23.0.1/
 debug_log.txt
 log*.txt
 test.in
+
+target/

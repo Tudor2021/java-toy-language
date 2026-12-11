@@ -2,7 +2,6 @@ package controller;
 
 import model.state.ProgramState;
 import repository.Repository;
-import model.value.RefValue;
 import model.value.Value;
 
 import java.util.*;
@@ -31,19 +30,7 @@ public class ProgramController implements Controller {
 
         while (!programList.isEmpty()) {
 
-            List<Integer> addresses = programList.stream()
-                    .flatMap(p -> p.symbolTable().getValues().stream())
-                    .filter(v -> v instanceof RefValue)
-                    .map(v -> ((RefValue) v).getAddress())
-                    .collect(Collectors.toList());
-
-            var heap = programList.get(0).heap();
-
-            Map<Integer, Value> newHeap = safeGarbageCollector(
-                    addresses,
-                    heap.getContent());
-
-            heap.setContent(newHeap);
+            collectGarbage(programList);
 
             oneStepForAllPrg(programList);
 
@@ -64,13 +51,7 @@ public class ProgramController implements Controller {
 
     public void oneStepForAllPrg(List<ProgramState> prgList) throws InterruptedException {
 
-        prgList.forEach(prg -> {
-            try {
-                repository.logProgramState();
-            } catch (Exception e) {
-                System.out.println("Error executing log: " + e.getMessage());
-            }
-        });
+        logPrograms();
 
         List<Callable<ProgramState>> callList = prgList.stream()
                 .map((ProgramState p) -> (Callable<ProgramState>) (p::oneStep))
@@ -98,13 +79,7 @@ public class ProgramController implements Controller {
 
         prgList.addAll(newPrgList);
 
-        prgList.forEach(prg -> {
-            try {
-                repository.logProgramState();
-            } catch (Exception e) {
-                System.out.println("Error executing log: " + e.getMessage());
-            }
-        });
+        logPrograms();
 
         repository.setPrgList(prgList);
     }
@@ -114,19 +89,7 @@ public class ProgramController implements Controller {
         List<ProgramState> programList = removeCompletedPrg(repository.getPrgList());
 
         if (programList.size() > 0) {
-            List<Integer> addresses = programList.stream()
-                    .flatMap(p -> p.symbolTable().getValues().stream())
-                    .filter(v -> v instanceof RefValue)
-                    .map(v -> ((RefValue) v).getAddress())
-                    .collect(Collectors.toList());
-
-            var heap = programList.get(0).heap();
-
-            Map<Integer, Value> newHeap = safeGarbageCollector(
-                    addresses,
-                    heap.getContent());
-
-            heap.setContent(newHeap);
+            collectGarbage(programList);
 
             oneStepForAllPrg(programList);
 
@@ -142,22 +105,19 @@ public class ProgramController implements Controller {
                 .collect(Collectors.toList());
     }
 
-    private Map<Integer, Value> safeGarbageCollector(List<Integer> symTableAddr, Map<Integer, Value> heap) {
-        Set<Integer> reachable = new HashSet<>(symTableAddr);
-        boolean changed;
-        do {
-            changed = false;
-            for (Value value : heap.values()) {
-                if (value instanceof RefValue refValue) {
-                    if (reachable.add(refValue.getAddress())) {
-                        changed = true;
-                    }
-                }
-            }
-        } while (changed);
+    private void logPrograms() {
+        try {
+            repository.logProgramState();
+        } catch (Exception e) {
+            System.out.println("Error executing log: " + e.getMessage());
+        }
+    }
 
-        return heap.entrySet().stream()
-                .filter(e -> reachable.contains(e.getKey()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    private void collectGarbage(List<ProgramState> programList) {
+        List<Value> roots = programList.stream()
+                .flatMap(p -> p.symbolTable().getValues().stream())
+                .collect(Collectors.toList());
+        var heap = programList.get(0).heap();
+        heap.setContent(GarbageCollector.collect(roots, heap.getContent()));
     }
 }
